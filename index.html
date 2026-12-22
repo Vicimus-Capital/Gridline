@@ -1556,10 +1556,30 @@
     };
 
     function loadStorage(key, fallback) {
-      try { return JSON.parse(localStorage.getItem(key)) ?? fallback; } catch { return fallback; }
+      try {
+        const raw = window.localStorage.getItem(key);
+        return raw !== null ? JSON.parse(raw) : fallback;
+      } catch (e) {
+        return fallback;
+      }
     }
     function saveStorage(key, val) {
-      try { localStorage.setItem(key, JSON.stringify(val)); } catch {}
+      try {
+        window.localStorage.setItem(key, JSON.stringify(val));
+      } catch (e) {}
+    }
+    function safeGet(key, fallback) {
+      try {
+        const val = window.localStorage.getItem(key);
+        return val !== null ? val : fallback;
+      } catch (e) {
+        return fallback;
+      }
+    }
+    function safeSet(key, val) {
+      try {
+        window.localStorage.setItem(key, val);
+      } catch (e) {}
     }
 
     function getStats() {
@@ -1655,11 +1675,11 @@
        FIRST-TIME INTERACTIVE ONBOARDING (5-SECOND HINT)
        ========================================================================= */
     function isOnboarded() {
-      return localStorage.getItem("gridline_onboarded") === "1";
+      return safeGet("gridline_onboarded", "0") === "1";
     }
 
     function dismissOnboarding() {
-      try { localStorage.setItem("gridline_onboarded", "1"); } catch {}
+      safeSet("gridline_onboarded", "1");
       $("onboardTip").classList.remove("visible");
       const srcTile = gridEl.querySelector(".type-SOURCE");
       if (srcTile) srcTile.classList.remove("onboard-pulse");
@@ -1689,28 +1709,6 @@
         $("onboardTipText").textContent = "Stay ≤ 100° heat · Max 9 cables";
       }
       tipEl.classList.add("visible");
-    }
-
-    function recordRunStats(mw, eff, isDaily) {
-      const stats = getStats();
-      stats.games += 1;
-      stats.totalEff += eff;
-      if (eff >= 99.99) stats.perfects += 1;
-      if (mw > stats.bestMW) stats.bestMW = mw;
-
-      if (isDaily) {
-        const today = getTodayInfo();
-        if (stats.lastDailyKey !== today.key) {
-          stats.streak += 1;
-          stats.lastDailyKey = today.key;
-        }
-        saveStorage("gridline_daily_" + today.key, {
-          path: state.path,
-          mw,
-          eff
-        });
-      }
-      saveStorage("gridline_stats_v1", stats);
     }
 
     /* =========================================================================
@@ -2120,34 +2118,6 @@
       const text = `⚔️ Beat my ${ev.mw.toLocaleString()} MW circuit on GRIDLINE (${state.seed})!`;
       shareOrCopy("GRIDLINE Challenge", text, url, "⚔️ Challenge link copied!");
     }
-      document.body.removeChild(ta);
-    }
-
-    function copyScorecard() {
-      const ev = evaluatePath(state.board, state.path);
-      const eff = Math.min(100, Math.round((ev.mw / state.optimal.mw) * 1000) / 10);
-      const grade = getGrade(eff);
-      const filled = Math.round(eff / 10);
-      const bar = Array.from({ length: 10 }, (_, i) => i < filled ? (eff >= 90 ? "🟩" : "🟨") : "⬛").join("");
-      const title = state.mode === "daily" ? `GRIDLINE #${state.dailyNum}` : `GRIDLINE (${state.seed})`;
-      const baseUrl = window.location.href.split("#")[0];
-
-      const text = [
-        `⚡ ${title} — ${grade.code}`,
-        `🔋 ${ev.mw.toLocaleString()} / ${state.optimal.mw.toLocaleString()} MW (${eff.toFixed(1)}%)`,
-        `${bar} 🌡️ ${ev.peakHeat}°`,
-        baseUrl
-      ].join("\n");
-
-      copyText(text, "📋 Scorecard copied!");
-    }
-
-    function copyChallengeLink() {
-      const ev = evaluatePath(state.board, state.path);
-      const baseUrl = window.location.href.split("#")[0];
-      const url = `${baseUrl}#s=${state.seed}&p=${state.path.join("-")}&sc=${ev.mw}&m=${state.mode}`;
-      copyText(url, "⚔️ Challenge link copied!");
-    }
 
     /* =========================================================================
        GAME INITIALIZATION & MODE SWITCHING
@@ -2262,13 +2232,16 @@
     window.addEventListener("pointerup", () => { state.dragging = false; });
     window.addEventListener("pointercancel", () => { state.dragging = false; });
 
-    $("onboardTip").addEventListener("click", dismissOnboarding);
+    gridEl.addEventListener("contextmenu", e => {
+      e.preventDefault();
       if (!state.locked && state.path.length > 1) {
         state.path.pop();
         SFX.undo();
         renderBoard();
       }
     });
+
+    $("onboardTip").addEventListener("click", dismissOnboarding);
 
     window.addEventListener("keydown", e => {
       if (state.locked) return;
@@ -2321,27 +2294,38 @@
     });
 
     // Boot & parse Challenge Hash (#s=SEED&p=12-7-6&sc=1840&m=daily)
-    window.addEventListener("DOMContentLoaded", () => {
-      updateProfilePills();
-      const hash = window.location.hash.replace(/^#/, "");
-      const params = new URLSearchParams(hash);
-      const s = params.get("s");
-      const p = params.get("p");
-      const sc = params.get("sc");
-      const m = params.get("m") || "unlimited";
+    function init() {
+      try {
+        updateProfilePills();
+        const hash = window.location.hash.replace(/^#/, "");
+        const params = new URLSearchParams(hash);
+        const s = params.get("s");
+        const p = params.get("p");
+        const sc = params.get("sc");
+        const m = params.get("m") || "unlimited";
 
-      if (s && p && sc) {
-        const parsedPath = p.split("-").map(Number).filter(n => !Number.isNaN(n) && n >= 0 && n < 25);
-        startGame(m === "zen" ? "zen" : "unlimited", s.toUpperCase(), {
-          seed: s.toUpperCase(),
-          path: parsedPath,
-          score: Number(sc) || 0,
-          mode: m
-        });
-      } else {
+        if (s && p && sc) {
+          const parsedPath = p.split("-").map(Number).filter(n => !Number.isNaN(n) && n >= 0 && n < 25);
+          startGame(m === "zen" ? "zen" : "unlimited", s.toUpperCase(), {
+            seed: s.toUpperCase(),
+            path: parsedPath,
+            score: Number(sc) || 0,
+            mode: m
+          });
+        } else {
+          startGame("daily");
+        }
+      } catch (err) {
+        console.error("GRIDLINE init error:", err);
         startGame("daily");
       }
-    });
+    }
+
+    if (document.readyState === "loading") {
+      document.addEventListener("DOMContentLoaded", init);
+    } else {
+      init();
+    }
   </script>
 </body>
 </html>
