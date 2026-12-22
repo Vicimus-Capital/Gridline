@@ -58,6 +58,7 @@
       font-family: var(--font-sans);
       line-height: 1.4;
       overflow-x: hidden;
+      overscroll-behavior-y: contain;
     }
 
     body {
@@ -188,6 +189,46 @@
     .icon-btn.on {
       color: var(--cyan);
       border-color: rgba(34, 211, 238, 0.4);
+    }
+
+    /* Streak & Rank HUD Pills */
+    .profile-pills {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .streak-pill, .rank-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      background: var(--bg-obsidian);
+      border: 1px solid var(--border-slate);
+      border-radius: 999px;
+      padding: 5px 10px;
+      font-family: var(--font-mono);
+      font-size: 0.68rem;
+      font-weight: 800;
+      letter-spacing: 0.04em;
+      cursor: pointer;
+      transition: all 140ms ease;
+    }
+
+    .streak-pill {
+      color: var(--amber);
+      border-color: rgba(245, 158, 11, 0.38);
+      background: rgba(245, 158, 11, 0.08);
+    }
+
+    .rank-pill {
+      color: var(--cyan);
+      border-color: rgba(34, 211, 238, 0.38);
+      background: rgba(34, 211, 238, 0.08);
+    }
+
+    .streak-pill:hover, .rank-pill:hover {
+      filter: brightness(1.18);
+      transform: translateY(-1px);
     }
 
     /* Compact 3-line subtitle */
@@ -408,6 +449,117 @@
       height: 100%;
       position: relative;
       z-index: 2;
+      touch-action: none;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    /* First-Time Interactive Onboarding Ring & Floating Tooltip */
+    .tile.onboard-pulse {
+      animation: srcPulse 1.4s ease-in-out infinite;
+      z-index: 5;
+    }
+
+    @keyframes srcPulse {
+      0%, 100% {
+        box-shadow: 0 0 0 0 rgba(34, 211, 238, 0.75), inset 0 0 14px rgba(34, 211, 238, 0.35);
+      }
+      50% {
+        box-shadow: 0 0 0 10px rgba(34, 211, 238, 0), inset 0 0 22px rgba(34, 211, 238, 0.55);
+      }
+    }
+
+    .onboard-tip {
+      position: absolute;
+      z-index: 25;
+      pointer-events: auto;
+      background: linear-gradient(135deg, #0f172a, #162235);
+      color: var(--text-primary);
+      border: 1px solid var(--cyan);
+      border-radius: 999px;
+      padding: 6px 12px;
+      font-family: var(--font-mono);
+      font-size: 0.7rem;
+      font-weight: 700;
+      white-space: nowrap;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.65), 0 0 14px rgba(34, 211, 238, 0.32);
+      transform: translateX(-50%);
+      transition: opacity 200ms ease, transform 200ms ease;
+      display: none;
+      align-items: center;
+      gap: 6px;
+      cursor: pointer;
+    }
+
+    .onboard-tip.visible { display: inline-flex; }
+
+    .onboard-tip .tip-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--cyan);
+      box-shadow: 0 0 8px var(--cyan);
+      flex-shrink: 0;
+    }
+
+    /* Rank Progress Bar in Profile Modal */
+    .rank-hero {
+      background: linear-gradient(135deg, rgba(34, 211, 238, 0.12), rgba(168, 85, 247, 0.12));
+      border: 1px solid rgba(34, 211, 238, 0.35);
+      border-radius: var(--radius-md);
+      padding: 12px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .rank-hero-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      font-family: var(--font-mono);
+    }
+
+    .rank-hero-title {
+      font-size: 1.05rem;
+      font-weight: 900;
+      color: var(--cyan);
+      letter-spacing: 0.05em;
+    }
+
+    .rank-hero-next {
+      font-size: 0.68rem;
+      color: var(--text-secondary);
+    }
+
+    .rank-bar-track {
+      width: 100%;
+      height: 8px;
+      background: var(--bg-obsidian);
+      border: 1px solid var(--border-slate);
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .rank-bar-fill {
+      height: 100%;
+      background: linear-gradient(90deg, var(--cyan), var(--violet));
+      border-radius: 999px;
+      transition: width 300ms ease;
+    }
+
+    .res-profile-strip {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      background: var(--bg-obsidian);
+      border: 1px solid var(--border-slate);
+      border-radius: 8px;
+      padding: 8px 12px;
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      font-weight: 700;
     }
 
     .cable-svg {
@@ -853,13 +1005,23 @@
     }
 
     @media (max-width: 560px) {
-      .hud-grid { grid-template-columns: 1fr 1fr; }
-      .hud-grid .hud-card:last-child { grid-column: span 2; flex-direction: row; align-items: center; }
+      .app { padding: 8px 8px 28px; gap: 8px; }
+      .header { padding: 9px 10px; gap: 8px; }
+      .briefing { display: none; }
+      .hud-grid { grid-template-columns: 1fr 1fr; gap: 7px; }
+      .hud-card { padding: 7px 10px; gap: 4px; }
+      .mw-value { font-size: 1.4rem; }
+      .heat-value { font-size: 1.15rem; }
+      .timer-value { font-size: 1.25rem; }
+      .hud-grid .hud-card:last-child { grid-column: span 2; flex-direction: row; align-items: center; padding: 6px 10px; }
+      .board-wrapper { padding: 8px; }
       .res-metrics { grid-template-columns: repeat(2, 1fr); }
       .tile-main { font-size: 0.94rem; }
       .tile-tag { font-size: 0.5rem; }
       .tile-heat { font-size: 0.58rem; }
-      .grid-5x5 { gap: 6px; }
+      .grid-5x5 { gap: 5px; }
+      .btn { padding: 12px 12px; font-size: 0.76rem; }
+      .onboard-tip { font-size: 0.64rem; padding: 5px 10px; }
     }
   </style>
 </head>
@@ -876,12 +1038,15 @@
       </div>
 
       <div class="header-actions">
+        <div class="profile-pills">
+          <button class="streak-pill" id="btnStreakPill" title="Daily Streak & Profile">🔥 0</button>
+          <button class="rank-pill" id="btnRankPill" title="Efficiency Rank & Profile">UNRANKED</button>
+        </div>
         <div class="mode-tabs" role="tablist">
           <button class="mode-tab active" data-mode="daily">DAILY</button>
           <button class="mode-tab" data-mode="unlimited">UNLIMITED</button>
           <button class="mode-tab" data-mode="zen">ZEN LAB</button>
         </div>
-        <button class="icon-btn" id="btnStats" title="Your Stats">📊</button>
         <button class="icon-btn on" id="btnSound" title="Toggle Sound">🔊</button>
         <button class="icon-btn" id="btnHelp" title="How to Play">?</button>
       </div>
@@ -939,6 +1104,10 @@
     <section class="board-wrapper">
       <div class="board-stage" id="boardStage">
         <div class="grid-5x5" id="gridEl"></div>
+        <div class="onboard-tip" id="onboardTip" title="Tap to dismiss">
+          <span class="tip-dot"></span>
+          <span id="onboardTipText">Drag or tap from ⚡ SRC to route power</span>
+        </div>
         <svg class="cable-svg" id="cableSvg" viewBox="0 0 500 500" preserveAspectRatio="none">
           <defs>
             <filter id="glowCyan" x="-30%" y="-30%" width="160%" height="160%">
@@ -985,6 +1154,11 @@
 
       <div class="h2h-verdict" id="h2hVerdict"></div>
 
+      <div class="res-profile-strip" id="resProfileStrip">
+        <span style="color:var(--amber);" id="resStreak">🔥 0 Day Streak</span>
+        <span style="color:var(--cyan);" id="resRank">RANK: UNRANKED</span>
+      </div>
+
       <div class="res-metrics">
         <div class="metric-box">
           <div class="metric-lbl">YOUR MW</div>
@@ -1005,7 +1179,7 @@
       </div>
 
       <div class="res-actions">
-        <button class="btn btn-primary" id="btnCopyScore">📋 COPY SCORE</button>
+        <button class="btn btn-primary" id="btnCopyScore">📤 SHARE SCORE</button>
         <button class="btn btn-gold" id="btnChallenge">⚔️ CHALLENGE FRIEND</button>
         <button class="btn" id="btnNextGrid">🎲 NEW GRID</button>
       </div>
@@ -1053,9 +1227,10 @@
   <div class="modal-backdrop" id="statsModal">
     <div class="modal">
       <div class="modal-head">
-        <div class="modal-title">ENGINEER TELEMETRY</div>
+        <div class="modal-title">ENGINEER PROFILE</div>
         <button class="close-x" data-close="statsModal">&times;</button>
       </div>
+      <div class="rank-hero" id="rankHero"></div>
       <div class="stats-grid" id="statsGrid"></div>
       <button class="btn btn-primary" data-close="statsModal">CLOSE</button>
     </div>
@@ -1173,8 +1348,10 @@
       const localMid = new Date(now.getFullYear(), now.getMonth(), now.getDate());
       const diffDays = Math.floor((localMid - DAILY_EPOCH) / 86400000) + 1;
       const key = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}-${String(now.getDate()).padStart(2, "0")}`;
+      const yest = new Date(now.getFullYear(), now.getMonth(), now.getDate() - 1);
+      const yesterdayKey = `${yest.getFullYear()}-${String(yest.getMonth() + 1).padStart(2, "0")}-${String(yest.getDate()).padStart(2, "0")}`;
       const num = Math.max(1, diffDays);
-      return { key, num, seed: `D${String(num).padStart(5, "0")}` };
+      return { key, yesterdayKey, num, seed: `D${String(num).padStart(5, "0")}` };
     }
 
     function randomSeed6() {
@@ -1386,14 +1563,132 @@
     }
 
     function getStats() {
-      return loadStorage("gridline_stats_v1", {
-        games: 0,
-        totalEff: 0,
+      const raw = loadStorage("gridline_stats_v2", null);
+      if (raw) return raw;
+      return {
+        dailyStreak: 0,
+        maxStreak: 0,
+        lastDailyDate: null,
+        completedDailyDates: [],
+        totalRuns: 0,
+        totalEfficiencySum: 0,
+        bestEfficiency: 0,
         perfects: 0,
-        bestMW: 0,
-        streak: 0,
-        lastDailyKey: null
-      });
+        bestMW: 0
+      };
+    }
+
+    const RANK_TIERS = [
+      { name: "Apprentice", min: 0, next: 65 },
+      { name: "Technician", min: 65, next: 75 },
+      { name: "Grid Runner", min: 75, next: 85 },
+      { name: "Overclocker", min: 85, next: 93 },
+      { name: "Architect", min: 93, next: 98 },
+      { name: "Apex Engineer", min: 98, next: 100 }
+    ];
+
+    function getRankInfo(stats) {
+      if (!stats.totalRuns) {
+        return { name: "Unranked", avg: 0, nextName: "Apprentice", nextThreshold: 65, pct: 0, isMax: false };
+      }
+      const avg = stats.totalEfficiencySum / stats.totalRuns;
+      let tierIdx = 0;
+      for (let i = RANK_TIERS.length - 1; i >= 0; i--) {
+        if (avg >= RANK_TIERS[i].min) { tierIdx = i; break; }
+      }
+      const cur = RANK_TIERS[tierIdx];
+      const isMax = tierIdx === RANK_TIERS.length - 1;
+      const nextTier = isMax ? null : RANK_TIERS[tierIdx + 1];
+      const pct = isMax
+        ? 100
+        : Math.max(0, Math.min(100, ((avg - cur.min) / (cur.next - cur.min)) * 100));
+      return {
+        name: cur.name,
+        avg,
+        nextName: nextTier ? nextTier.name : "MAX TIER",
+        nextThreshold: cur.next,
+        pct,
+        isMax
+      };
+    }
+
+    function updateProfilePills() {
+      const stats = getStats();
+      const rank = getRankInfo(stats);
+      $("btnStreakPill").textContent = `🔥 ${stats.dailyStreak}`;
+      $("btnRankPill").textContent = rank.name.toUpperCase();
+    }
+
+    function recordRunStats(mw, eff, isDaily) {
+      const stats = getStats();
+      stats.totalRuns += 1;
+      stats.totalEfficiencySum += eff;
+      if (eff > stats.bestEfficiency) stats.bestEfficiency = eff;
+      if (eff >= 98) stats.perfects += 1;
+      if (mw > stats.bestMW) stats.bestMW = mw;
+
+      if (isDaily) {
+        const today = getTodayInfo();
+        if (stats.lastDailyDate !== today.key) {
+          if (stats.lastDailyDate === today.yesterdayKey) {
+            stats.dailyStreak += 1;
+          } else {
+            stats.dailyStreak = 1;
+          }
+          stats.lastDailyDate = today.key;
+          if (stats.dailyStreak > stats.maxStreak) stats.maxStreak = stats.dailyStreak;
+        }
+        if (!stats.completedDailyDates.includes(today.key)) {
+          stats.completedDailyDates.push(today.key);
+        }
+        saveStorage("gridline_daily_" + today.key, {
+          path: state.path,
+          mw,
+          eff
+        });
+      }
+      saveStorage("gridline_stats_v2", stats);
+      updateProfilePills();
+    }
+
+    /* =========================================================================
+       FIRST-TIME INTERACTIVE ONBOARDING (5-SECOND HINT)
+       ========================================================================= */
+    function isOnboarded() {
+      return localStorage.getItem("gridline_onboarded") === "1";
+    }
+
+    function dismissOnboarding() {
+      try { localStorage.setItem("gridline_onboarded", "1"); } catch {}
+      $("onboardTip").classList.remove("visible");
+      const srcTile = gridEl.querySelector(".type-SOURCE");
+      if (srcTile) srcTile.classList.remove("onboard-pulse");
+    }
+
+    function updateOnboardingHint() {
+      const tipEl = $("onboardTip");
+      if (isOnboarded() || state.locked) {
+        tipEl.classList.remove("visible");
+        return;
+      }
+
+      const srcRow = Math.floor(state.sourceIdx / 5);
+      const srcCol = state.sourceIdx % 5;
+
+      // Anchor tooltip above or below the SOURCE tile, clamped horizontally
+      const leftPct = Math.max(26, Math.min(74, srcCol * 20 + 10));
+      const topPct = srcRow === 0 ? 22 : srcRow * 20 - 2;
+
+      tipEl.style.left = `${leftPct}%`;
+      tipEl.style.top = `${topPct}%`;
+      tipEl.style.transform = srcRow === 0 ? "translate(-50%, 0)" : "translate(-50%, -100%)";
+
+      if (state.path.length <= 1) {
+        $("onboardTipText").textContent = "Drag or tap from ⚡ SRC to route power";
+      } else {
+        $("onboardTipText").textContent = "Stay ≤ 100° heat · Max 9 cables";
+      }
+      tipEl.classList.add("visible");
     }
 
     function recordRunStats(mw, eff, isDaily) {
@@ -1448,10 +1743,10 @@
     }
 
     function getGrade(eff) {
-      if (eff >= 99.99) return { code: "S+", label: "S+ PERFECT CIRCUIT", cls: "" };
-      if (eff >= 90) return { code: "S", label: "S MASTER ENGINEER", cls: "grade-S" };
-      if (eff >= 75) return { code: "A", label: "A GRID ARCHITECT", cls: "grade-A" };
-      if (eff >= 55) return { code: "B", label: "B LINE TECH", cls: "grade-B" };
+      if (eff >= 98) return { code: "S+", label: "S+ PERFECT CIRCUIT", cls: "" };
+      if (eff >= 92) return { code: "S", label: "S MASTER ENGINEER", cls: "grade-S" };
+      if (eff >= 82) return { code: "A", label: "A GRID ARCHITECT", cls: "grade-A" };
+      if (eff >= 70) return { code: "B", label: "B LINE TECH", cls: "grade-B" };
       return { code: "C", label: "C BROWNOUT", cls: "grade-C" };
     }
 
@@ -1530,6 +1825,10 @@
         tileEl.className = `tile type-${t.type}`;
         tileEl.dataset.idx = i;
 
+        if (t.type === "SOURCE" && !isOnboarded() && !state.locked && state.path.length <= 1) {
+          tileEl.classList.add("onboard-pulse");
+        }
+
         const step = pathMap.get(i);
         if (step !== undefined) {
           if (state.locked && state.overlayView === "opt") tileEl.classList.add("in-path-opt");
@@ -1563,6 +1862,7 @@
 
       renderSVGCable(activePath);
       renderHUD();
+      updateOnboardingHint();
     }
 
     function renderSVGCable(path) {
@@ -1696,6 +1996,7 @@
     function lockInRoute(timedOut = false) {
       if (state.locked) return;
       state.locked = true;
+      dismissOnboarding();
       if (state.timerId) clearInterval(state.timerId);
       SFX.lockIn();
 
@@ -1724,6 +2025,11 @@
       $("mEff").textContent = `${eff.toFixed(1)}%`;
       $("mHeat").textContent = `${ev.peakHeat}°`;
 
+      const stats = getStats();
+      const rank = getRankInfo(stats);
+      $("resStreak").textContent = `🔥 ${stats.dailyStreak} Day Streak`;
+      $("resRank").textContent = `RANK: ${rank.name.toUpperCase()}`;
+
       // Head-to-head verdict
       const h2h = $("h2hVerdict");
       if (state.challenger) {
@@ -1750,11 +2056,29 @@
     }
 
     /* =========================================================================
-       CLIPBOARD SHARING (SPOILER-FREE SCORE & CHALLENGE LINK)
+       NATIVE SHARE SHEET & CLIPBOARD FALLBACK
        ========================================================================= */
-    function copyText(text, toastMsg) {
+    async function shareOrCopy(title, text, url, toastMsg) {
+      if (navigator.share) {
+        try {
+          await navigator.share({ title, text, url });
+          return;
+        } catch (err) {
+          if (err && err.name === "AbortError") return;
+        }
+      }
+
+      const fullText = url && !text.includes(url) ? `${text}\n${url}` : text;
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        try {
+          await navigator.clipboard.writeText(fullText);
+          showToast(toastMsg);
+          return;
+        } catch {}
+      }
+
       const ta = document.createElement("textarea");
-      ta.value = text;
+      ta.value = fullText;
       ta.style.position = "fixed";
       ta.style.opacity = "0";
       document.body.appendChild(ta);
@@ -1765,6 +2089,37 @@
       } catch {
         showToast("Copy failed — select manually.");
       }
+      document.body.removeChild(ta);
+    }
+
+    function copyScorecard() {
+      const ev = evaluatePath(state.board, state.path);
+      const eff = Math.min(100, Math.round((ev.mw / state.optimal.mw) * 1000) / 10);
+      const grade = getGrade(eff);
+      const stats = getStats();
+      const rank = getRankInfo(stats);
+      const filled = Math.round(eff / 10);
+      const bar = Array.from({ length: 10 }, (_, i) => i < filled ? (eff >= 92 ? "🟩" : "🟨") : "⬛").join("");
+      const title = state.mode === "daily" ? `GRIDLINE #${state.dailyNum}` : `GRIDLINE (${state.seed})`;
+      const baseUrl = window.location.href.split("#")[0];
+
+      const text = [
+        `⚡ ${title} — ${grade.code}`,
+        `🔋 ${ev.mw.toLocaleString()} / ${state.optimal.mw.toLocaleString()} MW (${eff.toFixed(1)}%)`,
+        `${bar} 🌡️ ${ev.peakHeat}°`,
+        `🔥 ${stats.dailyStreak} Streak · 🏅 ${rank.name}`
+      ].join("\n");
+
+      shareOrCopy(title, text, baseUrl, "📋 Scorecard copied!");
+    }
+
+    function copyChallengeLink() {
+      const ev = evaluatePath(state.board, state.path);
+      const baseUrl = window.location.href.split("#")[0];
+      const url = `${baseUrl}#s=${state.seed}&p=${state.path.join("-")}&sc=${ev.mw}&m=${state.mode}`;
+      const text = `⚔️ Beat my ${ev.mw.toLocaleString()} MW circuit on GRIDLINE (${state.seed})!`;
+      shareOrCopy("GRIDLINE Challenge", text, url, "⚔️ Challenge link copied!");
+    }
       document.body.removeChild(ta);
     }
 
@@ -1860,13 +2215,26 @@
 
     function openStatsModal() {
       const s = getStats();
-      const avgEff = s.games > 0 ? (s.totalEff / s.games).toFixed(1) : "0.0";
+      const rank = getRankInfo(s);
+      const avgEff = s.totalRuns > 0 ? (s.totalEfficiencySum / s.totalRuns).toFixed(1) : "0.0";
+
+      $("rankHero").innerHTML = `
+        <div class="rank-hero-top">
+          <span class="rank-hero-title">🏅 ${rank.name.toUpperCase()}</span>
+          <span class="rank-hero-next">${rank.isMax ? "APEX TIER REACHED" : `NEXT: ${rank.nextName} (${rank.nextThreshold}%)`}</span>
+        </div>
+        <div class="rank-bar-track">
+          <div class="rank-bar-fill" style="width:${rank.pct.toFixed(1)}%;"></div>
+        </div>
+      `;
+
       $("statsGrid").innerHTML = `
-        <div class="metric-box"><div class="metric-lbl">DAILY STREAK</div><div class="metric-val" style="color:var(--amber);">${s.streak} 🔥</div></div>
-        <div class="metric-box"><div class="metric-lbl">GAMES PLAYED</div><div class="metric-val">${s.games}</div></div>
+        <div class="metric-box"><div class="metric-lbl">CURRENT STREAK</div><div class="metric-val" style="color:var(--amber);">${s.dailyStreak} 🔥</div></div>
+        <div class="metric-box"><div class="metric-lbl">BEST STREAK</div><div class="metric-val" style="color:var(--amber);">${s.maxStreak}</div></div>
         <div class="metric-box"><div class="metric-lbl">AVG EFFICIENCY</div><div class="metric-val" style="color:var(--cyan);">${avgEff}%</div></div>
-        <div class="metric-box"><div class="metric-lbl">PERFECT (S+)</div><div class="metric-val" style="color:var(--emerald);">${s.perfects}</div></div>
-        <div class="metric-box" style="grid-column:span 2;"><div class="metric-lbl">ALL-TIME BEST OUTPUT</div><div class="metric-val" style="color:var(--violet);">${s.bestMW.toLocaleString()} MW</div></div>
+        <div class="metric-box"><div class="metric-lbl">BEST EFFICIENCY</div><div class="metric-val" style="color:var(--emerald);">${s.bestEfficiency.toFixed(1)}%</div></div>
+        <div class="metric-box"><div class="metric-lbl">GAMES PLAYED</div><div class="metric-val">${s.totalRuns}</div></div>
+        <div class="metric-box"><div class="metric-lbl">ALL-TIME BEST MW</div><div class="metric-val" style="color:var(--violet);">${s.bestMW.toLocaleString()}</div></div>
       `;
       $("statsModal").classList.add("open");
     }
@@ -1892,9 +2260,9 @@
     });
 
     window.addEventListener("pointerup", () => { state.dragging = false; });
+    window.addEventListener("pointercancel", () => { state.dragging = false; });
 
-    gridEl.addEventListener("contextmenu", e => {
-      e.preventDefault();
+    $("onboardTip").addEventListener("click", dismissOnboarding);
       if (!state.locked && state.path.length > 1) {
         state.path.pop();
         SFX.undo();
@@ -1945,7 +2313,8 @@
       $("btnSound").classList.toggle("on", on);
     });
     $("btnHelp").addEventListener("click", () => $("helpModal").classList.add("open"));
-    $("btnStats").addEventListener("click", openStatsModal);
+    $("btnStreakPill").addEventListener("click", openStatsModal);
+    $("btnRankPill").addEventListener("click", openStatsModal);
 
     document.querySelectorAll("[data-close]").forEach(b => {
       b.addEventListener("click", () => $(b.dataset.close).classList.remove("open"));
@@ -1953,6 +2322,7 @@
 
     // Boot & parse Challenge Hash (#s=SEED&p=12-7-6&sc=1840&m=daily)
     window.addEventListener("DOMContentLoaded", () => {
+      updateProfilePills();
       const hash = window.location.hash.replace(/^#/, "");
       const params = new URLSearchParams(hash);
       const s = params.get("s");
