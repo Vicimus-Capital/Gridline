@@ -1,0 +1,1977 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>GRIDLINE — Daily Power Optimization</title>
+  <style>
+    /* =========================================================================
+       GRIDLINE — INDUSTRIAL TELEMETRY & NEON SCI-FI STYLESHEET
+       Zero external dependencies. Crisp 1px borders, tabular numerals, SVG glow.
+       ========================================================================= */
+    :root {
+      --bg-obsidian: #0a0d12;
+      --bg-panel: #121720;
+      --bg-tile: #151c27;
+      --bg-tile-hover: #1b2433;
+      --bg-fault: #0d1016;
+      --border-slate: #222b3a;
+      --border-bright: #334155;
+
+      --text-primary: #f1f5f9;
+      --text-secondary: #94a3b8;
+      --text-muted: #64748b;
+
+      --cyan: #22d3ee;
+      --cyan-dim: rgba(34, 211, 238, 0.14);
+      --amber: #f59e0b;
+      --amber-dim: rgba(245, 158, 11, 0.15);
+      --ice: #2dd4bf;
+      --ice-dim: rgba(45, 212, 191, 0.15);
+      --violet: #a855f7;
+      --violet-dim: rgba(168, 85, 247, 0.16);
+      --crimson: #f43f5e;
+      --crimson-dim: rgba(244, 63, 94, 0.18);
+      --emerald: #10b981;
+      --emerald-dim: rgba(16, 185, 129, 0.16);
+      --magenta: #ec4899;
+
+      --font-sans: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      --font-mono: "JetBrains Mono", "SF Mono", "Fira Code", Consolas, monospace;
+
+      --radius-sm: 6px;
+      --radius-md: 10px;
+      --radius-lg: 14px;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      min-height: 100%;
+      background-color: var(--bg-obsidian);
+      color: var(--text-primary);
+      font-family: var(--font-sans);
+      line-height: 1.4;
+      overflow-x: hidden;
+    }
+
+    body {
+      background-image:
+        radial-gradient(circle at 20% 0%, rgba(34, 211, 238, 0.06), transparent 45%),
+        radial-gradient(circle at 80% 100%, rgba(168, 85, 247, 0.05), transparent 45%),
+        linear-gradient(rgba(34, 43, 58, 0.25) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(34, 43, 58, 0.25) 1px, transparent 1px);
+      background-size: 100% 100%, 100% 100%, 28px 28px, 28px 28px;
+    }
+
+    .app {
+      max-width: 680px;
+      margin: 0 auto;
+      padding: 12px 12px 44px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    /* =========================================================================
+       HEADER & MODE SWITCHER
+       ========================================================================= */
+    .header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      background: var(--bg-panel);
+      border: 1px solid var(--border-slate);
+      border-radius: var(--radius-lg);
+      padding: 12px 14px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .brand-mark {
+      width: 34px;
+      height: 34px;
+      border-radius: 8px;
+      background: linear-gradient(135deg, rgba(34, 211, 238, 0.2), rgba(245, 158, 11, 0.2));
+      border: 1px solid var(--cyan);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--cyan);
+      font-weight: 900;
+      font-size: 1.1rem;
+      box-shadow: 0 0 14px rgba(34, 211, 238, 0.2);
+    }
+
+    .brand-title {
+      font-family: var(--font-mono);
+      font-size: 1.15rem;
+      font-weight: 800;
+      letter-spacing: 0.12em;
+      color: var(--text-primary);
+    }
+
+    .brand-meta {
+      font-family: var(--font-mono);
+      font-size: 0.68rem;
+      color: var(--text-secondary);
+      letter-spacing: 0.06em;
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .mode-tabs {
+      display: inline-flex;
+      background: var(--bg-obsidian);
+      border: 1px solid var(--border-slate);
+      border-radius: 8px;
+      padding: 2px;
+      gap: 2px;
+    }
+
+    .mode-tab {
+      background: transparent;
+      border: none;
+      color: var(--text-secondary);
+      font-family: var(--font-mono);
+      font-size: 0.7rem;
+      font-weight: 700;
+      padding: 6px 10px;
+      border-radius: 6px;
+      cursor: pointer;
+      letter-spacing: 0.05em;
+      transition: all 140ms ease;
+    }
+
+    .mode-tab:hover { color: var(--text-primary); }
+
+    .mode-tab.active {
+      background: #1e293b;
+      color: var(--cyan);
+      box-shadow: inset 0 0 0 1px rgba(34, 211, 238, 0.35);
+    }
+
+    .icon-btn {
+      background: var(--bg-obsidian);
+      border: 1px solid var(--border-slate);
+      color: var(--text-secondary);
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      font-weight: 700;
+      padding: 6px 9px;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: all 140ms ease;
+    }
+
+    .icon-btn:hover {
+      border-color: var(--border-bright);
+      color: var(--text-primary);
+    }
+
+    .icon-btn.on {
+      color: var(--cyan);
+      border-color: rgba(34, 211, 238, 0.4);
+    }
+
+    /* Compact 3-line subtitle */
+    .briefing {
+      background: rgba(18, 23, 32, 0.7);
+      border: 1px solid var(--border-slate);
+      border-radius: var(--radius-md);
+      padding: 9px 12px;
+      font-size: 0.78rem;
+      color: var(--text-secondary);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .briefing strong { color: var(--text-primary); }
+
+    /* Challenge Banner */
+    .vs-banner {
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      background: linear-gradient(90deg, rgba(236, 72, 153, 0.16), rgba(168, 85, 247, 0.14));
+      border: 1px solid var(--magenta);
+      border-radius: var(--radius-md);
+      padding: 10px 14px;
+      font-family: var(--font-mono);
+      font-size: 0.78rem;
+      color: var(--text-primary);
+    }
+
+    .vs-banner.visible { display: flex; }
+
+    /* =========================================================================
+       LIVE TELEMETRY HUD
+       ========================================================================= */
+    .hud-grid {
+      display: grid;
+      grid-template-columns: 1.25fr 1fr 0.85fr;
+      gap: 10px;
+    }
+
+    .hud-card {
+      background: var(--bg-panel);
+      border: 1px solid var(--border-slate);
+      border-radius: var(--radius-md);
+      padding: 10px 12px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 6px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .hud-label {
+      font-family: var(--font-mono);
+      font-size: 0.64rem;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .mw-value {
+      font-family: var(--font-mono);
+      font-variant-numeric: tabular-nums;
+      font-size: 1.75rem;
+      font-weight: 800;
+      color: var(--cyan);
+      line-height: 1.05;
+      text-shadow: 0 0 18px rgba(34, 211, 238, 0.3);
+    }
+
+    .mw-value.relay-boost {
+      color: var(--violet);
+      text-shadow: 0 0 18px rgba(168, 85, 247, 0.45);
+    }
+
+    .timer-value {
+      font-family: var(--font-mono);
+      font-variant-numeric: tabular-nums;
+      font-size: 1.55rem;
+      font-weight: 800;
+      color: var(--text-primary);
+      line-height: 1.05;
+    }
+
+    .timer-value.urgent {
+      color: var(--crimson);
+      animation: pulseText 0.8s infinite;
+    }
+
+    @keyframes pulseText {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.45; }
+    }
+
+    /* Thermal Gauge */
+    .heat-row {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 6px;
+    }
+
+    .heat-value {
+      font-family: var(--font-mono);
+      font-variant-numeric: tabular-nums;
+      font-size: 1.35rem;
+      font-weight: 800;
+      color: var(--cyan);
+      line-height: 1;
+    }
+
+    .heat-value.warn { color: var(--amber); }
+    .heat-value.danger { color: var(--crimson); }
+
+    .redline-badge {
+      display: none;
+      font-family: var(--font-mono);
+      font-size: 0.6rem;
+      font-weight: 800;
+      padding: 2px 5px;
+      border-radius: 4px;
+      background: var(--crimson);
+      color: #fff;
+      letter-spacing: 0.06em;
+    }
+
+    .redline-badge.show { display: inline-block; }
+
+    .heat-track {
+      width: 100%;
+      height: 7px;
+      background: var(--bg-obsidian);
+      border: 1px solid var(--border-slate);
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .heat-fill {
+      height: 100%;
+      width: 0%;
+      background: var(--cyan);
+      transition: width 160ms ease, background-color 160ms ease;
+    }
+
+    .hud-card.thermal-flash {
+      border-color: var(--crimson) !important;
+      box-shadow: 0 0 20px rgba(244, 63, 94, 0.45);
+      animation: shake 240ms ease;
+    }
+
+    .hud-card.thermal-pulse {
+      border-color: rgba(244, 63, 94, 0.6);
+    }
+
+    @keyframes shake {
+      0%, 100% { transform: translateX(0); }
+      25% { transform: translateX(-4px); }
+      75% { transform: translateX(4px); }
+    }
+
+    /* Cable Pips */
+    .pips-row {
+      display: flex;
+      gap: 3px;
+      margin-top: 2px;
+    }
+
+    .pip {
+      flex: 1;
+      height: 5px;
+      border-radius: 2px;
+      background: var(--cyan);
+      opacity: 0.9;
+      transition: all 140ms ease;
+    }
+
+    .pip.used {
+      background: #1e293b;
+      opacity: 0.45;
+    }
+
+    /* =========================================================================
+       5x5 POWER GRID & SVG CABLE OVERLAY
+       ========================================================================= */
+    .board-wrapper {
+      position: relative;
+      background: var(--bg-panel);
+      border: 1px solid var(--border-slate);
+      border-radius: var(--radius-lg);
+      padding: 12px;
+      user-select: none;
+      touch-action: none;
+    }
+
+    .board-stage {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 1 / 1;
+      max-width: 520px;
+      margin: 0 auto;
+    }
+
+    .grid-5x5 {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      grid-template-rows: repeat(5, 1fr);
+      gap: 8px;
+      width: 100%;
+      height: 100%;
+      position: relative;
+      z-index: 2;
+    }
+
+    .cable-svg {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 3;
+      overflow: visible;
+    }
+
+    .cable-flow {
+      stroke-dasharray: 10 8;
+      animation: flowDash 0.85s linear infinite;
+    }
+
+    @keyframes flowDash {
+      to { stroke-dashoffset: -18; }
+    }
+
+    .tile {
+      position: relative;
+      background: var(--bg-tile);
+      border: 1px solid var(--border-slate);
+      border-radius: var(--radius-md);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 4px;
+      cursor: pointer;
+      transition: transform 110ms ease, border-color 140ms ease, background-color 140ms ease, box-shadow 140ms ease;
+      text-align: center;
+    }
+
+    .tile:hover:not(.type-FAULT) {
+      background: var(--bg-tile-hover);
+      border-color: var(--border-bright);
+    }
+
+    .tile.type-SOURCE {
+      border-color: rgba(34, 211, 238, 0.7);
+      background: radial-gradient(circle at center, rgba(34, 211, 238, 0.18), var(--bg-tile));
+    }
+
+    .tile.type-GEN {
+      border-color: rgba(34, 211, 238, 0.28);
+    }
+
+    .tile.type-TRANS {
+      border-color: rgba(245, 158, 11, 0.45);
+      background: linear-gradient(180deg, rgba(245, 158, 11, 0.08), var(--bg-tile));
+    }
+
+    .tile.type-CRYO {
+      border-color: rgba(45, 212, 191, 0.42);
+      background: linear-gradient(180deg, rgba(45, 212, 191, 0.09), var(--bg-tile));
+    }
+
+    .tile.type-RELAY {
+      border-color: rgba(168, 85, 247, 0.48);
+      background: linear-gradient(180deg, rgba(168, 85, 247, 0.11), var(--bg-tile));
+    }
+
+    .tile.type-FAULT {
+      background: var(--bg-fault);
+      border-color: #1a202c;
+      cursor: not-allowed;
+      opacity: 0.72;
+      background-image: repeating-linear-gradient(
+        -45deg,
+        rgba(244, 63, 94, 0.07),
+        rgba(244, 63, 94, 0.07) 6px,
+        transparent 6px,
+        transparent 12px
+      );
+    }
+
+    /* Active path highlight */
+    .tile.in-path {
+      border-color: var(--cyan);
+      box-shadow: inset 0 0 14px rgba(34, 211, 238, 0.22);
+    }
+
+    .tile.in-path-opt {
+      border-color: var(--amber);
+      box-shadow: inset 0 0 14px rgba(245, 158, 11, 0.26);
+    }
+
+    .tile.in-path-chal {
+      border-color: var(--magenta);
+      box-shadow: inset 0 0 14px rgba(236, 72, 153, 0.26);
+    }
+
+    .tile.is-tip {
+      transform: scale(1.03);
+      box-shadow: 0 0 16px rgba(34, 211, 238, 0.4), inset 0 0 12px rgba(34, 211, 238, 0.25);
+    }
+
+    .tile.neighbor-valid {
+      border-color: rgba(241, 245, 249, 0.45);
+    }
+
+    .tile.neighbor-overheat {
+      border-color: rgba(244, 63, 94, 0.4);
+      opacity: 0.65;
+    }
+
+    .tile-tag {
+      font-family: var(--font-mono);
+      font-size: 0.56rem;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      line-height: 1;
+    }
+
+    .tile-main {
+      font-family: var(--font-mono);
+      font-size: 1.08rem;
+      font-weight: 800;
+      line-height: 1.15;
+      margin: 2px 0;
+    }
+
+    .tile-heat {
+      font-family: var(--font-mono);
+      font-size: 0.64rem;
+      font-weight: 700;
+      line-height: 1;
+    }
+
+    .type-SOURCE .tile-main { color: var(--cyan); }
+    .type-GEN .tile-main { color: var(--cyan); }
+    .type-TRANS .tile-main { color: var(--amber); }
+    .type-CRYO .tile-main { color: var(--ice); }
+    .type-RELAY .tile-main { color: var(--violet); }
+    .type-FAULT .tile-main { color: var(--crimson); font-size: 1.25rem; }
+
+    .heat-pos { color: #fb7185; }
+    .heat-neg { color: var(--ice); }
+
+    .step-badge {
+      position: absolute;
+      top: 3px;
+      right: 4px;
+      width: 17px;
+      height: 17px;
+      border-radius: 50%;
+      background: var(--cyan);
+      color: #06090e;
+      font-family: var(--font-mono);
+      font-size: 0.62rem;
+      font-weight: 900;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 4;
+      box-shadow: 0 0 8px rgba(0,0,0,0.6);
+    }
+
+    .step-badge.opt { background: var(--amber); }
+    .step-badge.chal { background: var(--magenta); color: #fff; }
+
+    /* =========================================================================
+       CONTROLS BAR & POST-GAME OVERLAY TOGGLES
+       ========================================================================= */
+    .controls-bar {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+    }
+
+    .btn {
+      font-family: var(--font-mono);
+      font-size: 0.78rem;
+      font-weight: 800;
+      letter-spacing: 0.06em;
+      padding: 11px 14px;
+      border-radius: var(--radius-md);
+      border: 1px solid var(--border-slate);
+      background: var(--bg-panel);
+      color: var(--text-primary);
+      cursor: pointer;
+      transition: all 140ms ease;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+    }
+
+    .btn:hover:not(:disabled) {
+      border-color: var(--border-bright);
+      background: #1a2230;
+    }
+
+    .btn:disabled {
+      opacity: 0.4;
+      cursor: not-allowed;
+    }
+
+    .btn-primary {
+      flex: 1;
+      background: linear-gradient(135deg, #22d3ee, #0891b2);
+      color: #061018;
+      border: none;
+      box-shadow: 0 4px 18px rgba(34, 211, 238, 0.25);
+    }
+
+    .btn-primary:hover:not(:disabled) {
+      filter: brightness(1.08);
+      background: linear-gradient(135deg, #22d3ee, #0891b2);
+    }
+
+    .btn-gold {
+      background: linear-gradient(135deg, #f59e0b, #d97706);
+      color: #0b0f17;
+      border: none;
+    }
+
+    .btn-gold:hover:not(:disabled) {
+      filter: brightness(1.08);
+      background: linear-gradient(135deg, #f59e0b, #d97706);
+    }
+
+    .overlay-tabs {
+      display: none;
+      gap: 6px;
+      justify-content: center;
+      flex-wrap: wrap;
+    }
+
+    .overlay-tabs.visible { display: flex; }
+
+    .ov-btn {
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      font-weight: 700;
+      padding: 7px 12px;
+      border-radius: 8px;
+      border: 1px solid var(--border-slate);
+      background: var(--bg-obsidian);
+      color: var(--text-secondary);
+      cursor: pointer;
+    }
+
+    .ov-btn.active-user { border-color: var(--cyan); color: var(--cyan); background: var(--cyan-dim); }
+    .ov-btn.active-opt { border-color: var(--amber); color: var(--amber); background: var(--amber-dim); }
+    .ov-btn.active-chal { border-color: var(--magenta); color: var(--magenta); background: rgba(236,72,153,0.16); }
+
+    /* =========================================================================
+       RESULTS PANEL
+       ========================================================================= */
+    .results-card {
+      display: none;
+      flex-direction: column;
+      gap: 12px;
+      background: var(--bg-panel);
+      border: 1px solid var(--border-bright);
+      border-radius: var(--radius-lg);
+      padding: 16px;
+    }
+
+    .results-card.visible { display: flex; }
+
+    .res-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .grade-pill {
+      font-family: var(--font-mono);
+      font-size: 1.15rem;
+      font-weight: 900;
+      padding: 8px 14px;
+      border-radius: 10px;
+      letter-spacing: 0.06em;
+      border: 1px solid var(--emerald);
+      background: var(--emerald-dim);
+      color: var(--emerald);
+    }
+
+    .grade-pill.grade-S { border-color: var(--cyan); background: var(--cyan-dim); color: var(--cyan); }
+    .grade-pill.grade-A { border-color: var(--amber); background: var(--amber-dim); color: var(--amber); }
+    .grade-pill.grade-B { border-color: #94a3b8; background: rgba(148,163,184,0.14); color: #cbd5e1; }
+    .grade-pill.grade-C { border-color: var(--crimson); background: var(--crimson-dim); color: var(--crimson); }
+
+    .res-metrics {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px;
+    }
+
+    .metric-box {
+      background: var(--bg-obsidian);
+      border: 1px solid var(--border-slate);
+      border-radius: 8px;
+      padding: 9px 10px;
+      font-family: var(--font-mono);
+    }
+
+    .metric-lbl {
+      font-size: 0.62rem;
+      color: var(--text-muted);
+      text-transform: uppercase;
+    }
+
+    .metric-val {
+      font-size: 1.02rem;
+      font-weight: 800;
+      color: var(--text-primary);
+      margin-top: 2px;
+    }
+
+    .h2h-verdict {
+      display: none;
+      padding: 10px 12px;
+      border-radius: 8px;
+      font-family: var(--font-mono);
+      font-size: 0.82rem;
+      font-weight: 800;
+      text-align: center;
+      letter-spacing: 0.05em;
+    }
+
+    .h2h-verdict.visible { display: block; }
+    .h2h-win { background: var(--emerald-dim); border: 1px solid var(--emerald); color: var(--emerald); }
+    .h2h-loss { background: var(--crimson-dim); border: 1px solid var(--crimson); color: var(--crimson); }
+    .h2h-tie { background: var(--amber-dim); border: 1px solid var(--amber); color: var(--amber); }
+
+    .res-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    /* =========================================================================
+       MODALS & TOAST
+       ========================================================================= */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(5, 7, 11, 0.8);
+      backdrop-filter: blur(5px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 14px;
+      z-index: 100;
+    }
+
+    .modal-backdrop.open { display: flex; }
+
+    .modal {
+      background: var(--bg-panel);
+      border: 1px solid var(--border-bright);
+      border-radius: var(--radius-lg);
+      max-width: 460px;
+      width: 100%;
+      padding: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      max-height: 90vh;
+      overflow-y: auto;
+    }
+
+    .modal-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .modal-title {
+      font-family: var(--font-mono);
+      font-size: 1rem;
+      font-weight: 800;
+      color: var(--cyan);
+      letter-spacing: 0.08em;
+    }
+
+    .close-x {
+      background: transparent;
+      border: none;
+      color: var(--text-secondary);
+      font-size: 1.4rem;
+      cursor: pointer;
+      line-height: 1;
+    }
+
+    .rule-item {
+      display: flex;
+      gap: 10px;
+      align-items: flex-start;
+      font-size: 0.82rem;
+      color: var(--text-secondary);
+    }
+
+    .rule-chip {
+      font-family: var(--font-mono);
+      font-size: 0.68rem;
+      font-weight: 800;
+      padding: 3px 7px;
+      border-radius: 5px;
+      min-width: 78px;
+      text-align: center;
+      flex-shrink: 0;
+    }
+
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 8px;
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 20px;
+      left: 50%;
+      transform: translateX(-50%) translateY(16px);
+      background: #1e293b;
+      color: var(--text-primary);
+      border: 1px solid var(--cyan);
+      padding: 9px 16px;
+      border-radius: 999px;
+      font-family: var(--font-mono);
+      font-size: 0.76rem;
+      font-weight: 700;
+      opacity: 0;
+      pointer-events: none;
+      transition: all 200ms ease;
+      z-index: 200;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    @media (max-width: 560px) {
+      .hud-grid { grid-template-columns: 1fr 1fr; }
+      .hud-grid .hud-card:last-child { grid-column: span 2; flex-direction: row; align-items: center; }
+      .res-metrics { grid-template-columns: repeat(2, 1fr); }
+      .tile-main { font-size: 0.94rem; }
+      .tile-tag { font-size: 0.5rem; }
+      .tile-heat { font-size: 0.58rem; }
+      .grid-5x5 { gap: 6px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <!-- HEADER -->
+    <header class="header">
+      <div class="brand">
+        <div class="brand-mark">⚡</div>
+        <div>
+          <div class="brand-title">GRIDLINE</div>
+          <div class="brand-meta" id="gridMeta">DAILY GRID #1 • SEED ------</div>
+        </div>
+      </div>
+
+      <div class="header-actions">
+        <div class="mode-tabs" role="tablist">
+          <button class="mode-tab active" data-mode="daily">DAILY</button>
+          <button class="mode-tab" data-mode="unlimited">UNLIMITED</button>
+          <button class="mode-tab" data-mode="zen">ZEN LAB</button>
+        </div>
+        <button class="icon-btn" id="btnStats" title="Your Stats">📊</button>
+        <button class="icon-btn on" id="btnSound" title="Toggle Sound">🔊</button>
+        <button class="icon-btn" id="btnHelp" title="How to Play">?</button>
+      </div>
+    </header>
+
+    <!-- COMPACT BRIEFING -->
+    <div class="briefing">
+      <div>
+        Draw up to <strong>9 cables</strong> from <strong>⚡ SRC</strong> to maximize <strong>MW</strong> without exceeding <strong>100° Heat</strong>.
+        Order matters: <strong>+ before ×</strong>, cool down at <strong>Cryo Vents</strong>, and end on a <strong>⬡ Relay</strong> for <strong>×1.5</strong>.
+      </div>
+    </div>
+
+    <!-- HEAD-TO-HEAD CHALLENGE BANNER -->
+    <div class="vs-banner" id="vsBanner">
+      <span id="vsText">⚔️ CHALLENGE: Beat 0 MW on this exact grid!</span>
+      <button class="icon-btn" id="btnExitChallenge" style="font-size:0.65rem;">EXIT</button>
+    </div>
+
+    <!-- LIVE TELEMETRY HUD -->
+    <section class="hud-grid">
+      <div class="hud-card">
+        <div class="hud-label">
+          <span>OUTPUT POWER</span>
+          <span id="relayTag" style="color:var(--violet); display:none;">⬡ ×1.5 ACTIVE</span>
+        </div>
+        <div class="mw-value" id="hudMW">10 MW</div>
+        <div class="pips-row" id="cablePips" title="Cables Remaining (9 max)"></div>
+      </div>
+
+      <div class="hud-card" id="thermalCard">
+        <div class="hud-label">
+          <span>THERMAL LOAD</span>
+          <span class="redline-badge" id="redlineBadge">REDLINE</span>
+        </div>
+        <div class="heat-row">
+          <div class="heat-value" id="hudHeat">0°</div>
+          <span style="font-family:var(--font-mono); font-size:0.68rem; color:var(--text-muted);">/ 100°</span>
+        </div>
+        <div class="heat-track">
+          <div class="heat-fill" id="heatBar"></div>
+        </div>
+      </div>
+
+      <div class="hud-card">
+        <div class="hud-label">
+          <span id="timerLabel">COUNTDOWN</span>
+          <span id="cableCount" style="color:var(--cyan);">9/9</span>
+        </div>
+        <div class="timer-value" id="hudTimer">01:15</div>
+      </div>
+    </section>
+
+    <!-- 5x5 INTERACTIVE POWER GRID -->
+    <section class="board-wrapper">
+      <div class="board-stage" id="boardStage">
+        <div class="grid-5x5" id="gridEl"></div>
+        <svg class="cable-svg" id="cableSvg" viewBox="0 0 500 500" preserveAspectRatio="none">
+          <defs>
+            <filter id="glowCyan" x="-30%" y="-30%" width="160%" height="160%">
+              <feGaussianBlur stdDeviation="4" result="blur" />
+              <feMerge><feMergeNode in="blur" /><feMergeNode in="SourceGraphic" /></feMerge>
+            </filter>
+            <filter id="glowGold" x="-30%" y="-30%" width="160%" height="160%">
+              <feGaussianBlur stdDeviation="4" result="blur" />
+              <feMerge><feMergeNode in="blur" /><feMergeNode in="SourceGraphic" /></feMerge>
+            </filter>
+          </defs>
+          <g id="svgLayer"></g>
+        </svg>
+      </div>
+    </section>
+
+    <!-- POST-GAME OVERLAY TOGGLES -->
+    <div class="overlay-tabs" id="overlayTabs">
+      <button class="ov-btn active-user" id="ovUser">YOUR ROUTE</button>
+      <button class="ov-btn" id="ovOpt">OPTIMAL ROUTE</button>
+      <button class="ov-btn" id="ovChal" style="display:none;">CHALLENGER</button>
+    </div>
+
+    <!-- ACTIVE CONTROLS -->
+    <div class="controls-bar" id="controlsBar">
+      <button class="btn" id="btnUndo" title="Backtrack 1 step (Backspace / Right-click)">⌫ UNDO</button>
+      <button class="btn" id="btnClear" title="Reset to SOURCE">↺ CLEAR</button>
+      <button class="btn btn-primary" id="btnLock" title="Submit Route (Space / Enter)">⚡ LOCK IN</button>
+    </div>
+
+    <!-- POST-GAME RESULTS & COMPARISON -->
+    <section class="results-card" id="resultsCard">
+      <div class="res-top">
+        <div>
+          <div style="font-family:var(--font-mono); font-size:0.68rem; color:var(--text-muted); letter-spacing:0.08em;">
+            CIRCUIT EVALUATION
+          </div>
+          <div style="font-family:var(--font-mono); font-size:1.5rem; font-weight:900; color:var(--cyan);" id="resHeadline">
+            0 MW
+          </div>
+        </div>
+        <div class="grade-pill" id="resGrade">S+ PERFECT</div>
+      </div>
+
+      <div class="h2h-verdict" id="h2hVerdict"></div>
+
+      <div class="res-metrics">
+        <div class="metric-box">
+          <div class="metric-lbl">YOUR MW</div>
+          <div class="metric-val" id="mYourMW" style="color:var(--cyan);">0</div>
+        </div>
+        <div class="metric-box">
+          <div class="metric-lbl">OPTIMAL MW</div>
+          <div class="metric-val" id="mOptMW" style="color:var(--amber);">0</div>
+        </div>
+        <div class="metric-box">
+          <div class="metric-lbl">EFFICIENCY</div>
+          <div class="metric-val" id="mEff" style="color:var(--emerald);">0%</div>
+        </div>
+        <div class="metric-box">
+          <div class="metric-lbl">PEAK HEAT</div>
+          <div class="metric-val" id="mHeat">0°</div>
+        </div>
+      </div>
+
+      <div class="res-actions">
+        <button class="btn btn-primary" id="btnCopyScore">📋 COPY SCORE</button>
+        <button class="btn btn-gold" id="btnChallenge">⚔️ CHALLENGE FRIEND</button>
+        <button class="btn" id="btnNextGrid">🎲 NEW GRID</button>
+      </div>
+    </section>
+  </div>
+
+  <!-- MODAL: HOW TO PLAY -->
+  <div class="modal-backdrop" id="helpModal">
+    <div class="modal">
+      <div class="modal-head">
+        <div class="modal-title">HOW TO PLAY // GRIDLINE</div>
+        <button class="close-x" data-close="helpModal">&times;</button>
+      </div>
+      <p style="font-size:0.82rem; color:var(--text-secondary);">
+        Route a single non-intersecting power cable (max <strong>9 segments</strong>, orthogonal moves only) from <strong>⚡ SRC</strong> to maximize Megawatts without exceeding <strong>100° Heat</strong>.
+      </p>
+      <div class="rule-item">
+        <span class="rule-chip" style="background:var(--cyan-dim); color:var(--cyan); border:1px solid var(--cyan);">GENERATOR</span>
+        <span>Adds flat MW (+15 to +45) and moderate Heat (+10° to +20°). Hit these early before multiplying!</span>
+      </div>
+      <div class="rule-item">
+        <span class="rule-chip" style="background:var(--amber-dim); color:var(--amber); border:1px solid var(--amber);">TRANSFORMER</span>
+        <span>Multiplies current MW by <strong>×2</strong> (+30° Heat) or <strong>×3</strong> (+45° Heat).</span>
+      </div>
+      <div class="rule-item">
+        <span class="rule-chip" style="background:var(--ice-dim); color:var(--ice); border:1px solid var(--ice);">CRYO VENT</span>
+        <span>Cools Heat by <strong>-35°</strong> or <strong>-50°</strong> (min 0°) and adds +5 MW. Essential for chaining Transformers.</span>
+      </div>
+      <div class="rule-item">
+        <span class="rule-chip" style="background:var(--violet-dim); color:var(--violet); border:1px solid var(--violet);">⬡ RELAY HUB</span>
+        <span>Passing through gives +10 MW / +10° Heat. Ending your locked route on it multiplies final MW by <strong>×1.5</strong>!</span>
+      </div>
+      <div class="rule-item">
+        <span class="rule-chip" style="background:var(--crimson-dim); color:var(--crimson); border:1px solid var(--crimson);">✕ FAULT</span>
+        <span>Impassable hazard tile.</span>
+      </div>
+      <p style="font-size:0.78rem; color:var(--text-muted); font-family:var(--font-mono);">
+        Controls: Click or Drag to draw • Click tip / Backspace / Right-click to undo • Space / Enter to Lock In.
+      </p>
+      <button class="btn btn-primary" data-close="helpModal">GOT IT</button>
+    </div>
+  </div>
+
+  <!-- MODAL: STATS -->
+  <div class="modal-backdrop" id="statsModal">
+    <div class="modal">
+      <div class="modal-head">
+        <div class="modal-title">ENGINEER TELEMETRY</div>
+        <button class="close-x" data-close="statsModal">&times;</button>
+      </div>
+      <div class="stats-grid" id="statsGrid"></div>
+      <button class="btn btn-primary" data-close="statsModal">CLOSE</button>
+    </div>
+  </div>
+
+  <div class="toast" id="toast">Copied!</div>
+
+  <script>
+    /* =========================================================================
+       GRIDLINE — CORE ENGINE, EXACT DFS SOLVER & AUDIO SYNTHESIZER
+       ========================================================================= */
+    const MAX_SEGMENTS = 9; // 10 tiles total
+    const MAX_HEAT = 100;
+    const DAILY_EPOCH = new Date(2026, 0, 1); // Grid #1 = Jan 1, 2026
+    const TIME_LIMIT = 75;
+
+    const $ = id => document.getElementById(id);
+
+    /* =========================================================================
+       WEB AUDIO API SYNTHESIZER
+       ========================================================================= */
+    const SFX = (() => {
+      let ctx = null;
+      let muted = false;
+
+      function getCtx() {
+        if (muted) return null;
+        if (!ctx) {
+          const AC = window.AudioContext || window.webkitAudioContext;
+          if (AC) ctx = new AC();
+        }
+        if (ctx && ctx.state === "suspended") ctx.resume();
+        return ctx;
+      }
+
+      function tone(freq, type, dur, vol = 0.08, delay = 0) {
+        const c = getCtx();
+        if (!c) return;
+        const o = c.createOscillator();
+        const g = c.createGain();
+        o.type = type;
+        o.frequency.setValueAtTime(freq, c.currentTime + delay);
+        g.gain.setValueAtTime(vol, c.currentTime + delay);
+        g.gain.exponentialRampToValueAtTime(0.0001, c.currentTime + delay + dur);
+        o.connect(g);
+        g.connect(c.destination);
+        o.start(c.currentTime + delay);
+        o.stop(c.currentTime + delay + dur);
+      }
+
+      return {
+        toggle: () => { muted = !muted; return !muted; },
+        step: (mw) => {
+          // Mechanical relay click + pitch-rising harmonic chime based on MW
+          tone(180, "square", 0.025, 0.04);
+          const pitch = Math.min(1100, 280 + Math.log2(Math.max(10, mw)) * 72);
+          tone(pitch, "triangle", 0.11, 0.07, 0.015);
+        },
+        cryo: () => {
+          const c = getCtx();
+          if (!c) return;
+          // Crisp filtered white-noise hiss
+          const bufSize = c.sampleRate * 0.14;
+          const buf = c.createBuffer(1, bufSize, c.sampleRate);
+          const data = buf.getChannelData(0);
+          for (let i = 0; i < bufSize; i++) data[i] = (Math.random() * 2 - 1) * (1 - i / bufSize);
+          const src = c.createBufferSource();
+          src.buffer = buf;
+          const filter = c.createBiquadFilter();
+          filter.type = "highpass";
+          filter.frequency.value = 1800;
+          const g = c.createGain();
+          g.gain.value = 0.08;
+          src.connect(filter);
+          filter.connect(g);
+          g.connect(c.destination);
+          src.start();
+          tone(660, "sine", 0.12, 0.05);
+        },
+        undo: () => tone(240, "triangle", 0.06, 0.05),
+        overload: () => {
+          tone(130, "sawtooth", 0.14, 0.09);
+          tone(110, "sawtooth", 0.16, 0.09, 0.09);
+        },
+        lockIn: () => {
+          [440, 554.37, 659.25, 880].forEach((f, i) => tone(f, "triangle", 0.32, 0.08, i * 0.065));
+        }
+      };
+    })();
+
+    /* =========================================================================
+       DETERMINISTIC PRNG (MULBERRY32) & DATE HELPERS
+       ========================================================================= */
+    function hashStr(str) {
+      let h = 2166136261 >>> 0;
+      for (let i = 0; i < str.length; i++) {
+        h ^= str.charCodeAt(i);
+        h = Math.imul(h, 16777619);
+      }
+      return h >>> 0;
+    }
+
+    function mulberry32(seedStr) {
+      let a = hashStr(seedStr);
+      return function () {
+        let t = (a += 0x6D2B79F5);
+        t = Math.imul(t ^ (t >>> 15), t | 1);
+        t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+        return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+      };
+    }
+
+    function getTodayInfo() {
+      const now = new Date();
+      const localMid = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+      const diffDays = Math.floor((localMid - DAILY_EPOCH) / 86400000) + 1;
+      const key = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}-${String(now.getDate()).padStart(2, "0")}`;
+      const num = Math.max(1, diffDays);
+      return { key, num, seed: `D${String(num).padStart(5, "0")}` };
+    }
+
+    function randomSeed6() {
+      const chars = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+      let s = "";
+      for (let i = 0; i < 6; i++) s += chars[Math.floor(Math.random() * chars.length)];
+      return s;
+    }
+
+    /* =========================================================================
+       GRID TOPOLOGY & PATH EVALUATION
+       ========================================================================= */
+    const NEIGHBORS = Array.from({ length: 25 }, (_, i) => {
+      const r = Math.floor(i / 5), c = i % 5;
+      const n = [];
+      if (r > 0) n.push(i - 5);
+      if (r < 4) n.push(i + 5);
+      if (c > 0) n.push(i - 1);
+      if (c < 4) n.push(i + 1);
+      return n;
+    });
+
+    function evaluatePath(board, path) {
+      let mw = 10;
+      let heat = 0;
+      let peakHeat = 0;
+      let relayEnded = false;
+
+      for (let i = 1; i < path.length; i++) {
+        const tile = board[path[i]];
+        if (tile.type === "GEN") {
+          mw += tile.mw;
+          heat += tile.heat;
+        } else if (tile.type === "TRANS") {
+          mw = mw * tile.mult;
+          heat += tile.heat;
+        } else if (tile.type === "CRYO") {
+          mw += tile.mw;
+          heat = Math.max(0, heat + tile.heat);
+        } else if (tile.type === "RELAY") {
+          mw += tile.mw;
+          heat += tile.heat;
+        }
+        if (heat > MAX_HEAT) return { valid: false, mw, heat, peakHeat, relayEnded: false };
+        if (heat > peakHeat) peakHeat = heat;
+      }
+
+      if (path.length > 1 && board[path[path.length - 1]].type === "RELAY") {
+        mw = Math.round(mw * 1.5);
+        relayEnded = true;
+      }
+
+      return { valid: true, mw, heat, peakHeat, relayEnded };
+    }
+
+    /* =========================================================================
+       EXACT MATHEMATICAL DFS OPTIMAL SOLVER (<10ms on 5x5)
+       ========================================================================= */
+    function solveOptimal(board, sourceIdx) {
+      let bestMW = 10;
+      let bestPath = [sourceIdx];
+      let bestPeakHeat = 0;
+
+      const visited = new Uint8Array(25);
+      visited[sourceIdx] = 1;
+      const curPath = [sourceIdx];
+
+      function dfs(idx, depth, mw, heat, peakHeat) {
+        // Check score if we stop here
+        const tile = board[idx];
+        const finalMW = (depth > 0 && tile.type === "RELAY") ? Math.round(mw * 1.5) : mw;
+        if (finalMW > bestMW) {
+          bestMW = finalMW;
+          bestPath = curPath.slice();
+          bestPeakHeat = peakHeat;
+        }
+
+        if (depth === MAX_SEGMENTS) return;
+
+        const nbrs = NEIGHBORS[idx];
+        for (let k = 0; k < nbrs.length; k++) {
+          const nxt = nbrs[k];
+          if (visited[nxt]) continue;
+          const nt = board[nxt];
+          if (nt.type === "FAULT") continue;
+
+          let nHeat = heat + nt.heat;
+          if (nt.type === "CRYO") {
+            if (nHeat < 0) nHeat = 0;
+          } else if (nHeat > MAX_HEAT) {
+            continue;
+          }
+
+          let nMW = mw;
+          if (nt.type === "TRANS") nMW = mw * nt.mult;
+          else nMW = mw + nt.mw;
+
+          const nPeak = nHeat > peakHeat ? nHeat : peakHeat;
+
+          visited[nxt] = 1;
+          curPath.push(nxt);
+          dfs(nxt, depth + 1, nMW, nHeat, nPeak);
+          curPath.pop();
+          visited[nxt] = 0;
+        }
+      }
+
+      dfs(sourceIdx, 0, 10, 0, 0);
+      return { mw: bestMW, path: bestPath, peakHeat: bestPeakHeat };
+    }
+
+    /* =========================================================================
+       DETERMINISTIC BOARD GENERATOR (WITH QUALITY VALIDATION)
+       ========================================================================= */
+    function generateBoard(seedStr) {
+      const rand = mulberry32("GRIDLINE_V1_" + seedStr);
+      const genOptions = [
+        { mw: 15, heat: 10 },
+        { mw: 25, heat: 12 },
+        { mw: 35, heat: 16 },
+        { mw: 45, heat: 20 }
+      ];
+
+      for (let attempt = 0; attempt < 40; attempt++) {
+        // Build exact tile counts: 1 SRC, 2-3 FAULT, 2-3 CRYO, 2 RELAY, 3-4 TRANS, rest GEN
+        const numFaults = rand() < 0.55 ? 3 : 2;
+        const numCryo = rand() < 0.55 ? 3 : 2;
+        const numRelay = 2;
+        const numTrans = rand() < 0.5 ? 4 : 3;
+
+        const tiles = [];
+        tiles.push({ type: "SOURCE", label: "SRC", mw: 10, heat: 0 });
+
+        for (let i = 0; i < numFaults; i++) tiles.push({ type: "FAULT", label: "✕", mw: 0, heat: 0 });
+        for (let i = 0; i < numCryo; i++) {
+          const cool = i === 0 ? -50 : (rand() < 0.45 ? -50 : -35);
+          tiles.push({ type: "CRYO", label: `${cool}°`, mw: 5, heat: cool });
+        }
+        for (let i = 0; i < numRelay; i++) {
+          tiles.push({ type: "RELAY", label: "⬡×1.5", mw: 10, heat: 10 });
+        }
+        for (let i = 0; i < numTrans; i++) {
+          const isX3 = i === 0 || (i === 1 && rand() < 0.4);
+          tiles.push({
+            type: "TRANS",
+            label: isX3 ? "×3" : "×2",
+            mult: isX3 ? 3 : 2,
+            mw: 0,
+            heat: isX3 ? 45 : 30
+          });
+        }
+        while (tiles.length < 25) {
+          const g = genOptions[Math.floor(rand() * genOptions.length)];
+          tiles.push({ type: "GEN", label: `+${g.mw}`, mw: g.mw, heat: g.heat });
+        }
+
+        // Fisher-Yates shuffle
+        for (let i = tiles.length - 1; i > 0; i--) {
+          const j = Math.floor(rand() * (i + 1));
+          const tmp = tiles[i];
+          tiles[i] = tiles[j];
+          tiles[j] = tmp;
+        }
+
+        const sourceIdx = tiles.findIndex(t => t.type === "SOURCE");
+        const opt = solveOptimal(tiles, sourceIdx);
+
+        // Reject trivial boards: require >= 6 segments and >= 400 MW
+        if (opt.path.length - 1 >= 6 && opt.mw >= 400) {
+          return { board: tiles, sourceIdx, optimal: opt };
+        }
+      }
+
+      // Guaranteed fallback
+      const fallbackRand = mulberry32("FALLBACK_" + seedStr);
+      const tiles = Array.from({ length: 25 }, (_, i) =>
+        i === 12 ? { type: "SOURCE", label: "SRC", mw: 10, heat: 0 } :
+        { type: "GEN", label: "+35", mw: 35, heat: 16 }
+      );
+      return { board: tiles, sourceIdx: 12, optimal: solveOptimal(tiles, 12) };
+    }
+
+    /* =========================================================================
+       STATE & PERSISTENCE
+       ========================================================================= */
+    const state = {
+      mode: "daily", // "daily" | "unlimited" | "zen"
+      seed: "",
+      dailyNum: 1,
+      board: [],
+      sourceIdx: 0,
+      optimal: null,
+      path: [],
+      locked: false,
+      overlayView: "user", // "user" | "opt" | "chal"
+      timeLeft: TIME_LIMIT,
+      timerId: null,
+      timerStarted: false,
+      dragging: false,
+      displayedMW: 10,
+      challenger: null // { seed, path, score, mode }
+    };
+
+    function loadStorage(key, fallback) {
+      try { return JSON.parse(localStorage.getItem(key)) ?? fallback; } catch { return fallback; }
+    }
+    function saveStorage(key, val) {
+      try { localStorage.setItem(key, JSON.stringify(val)); } catch {}
+    }
+
+    function getStats() {
+      return loadStorage("gridline_stats_v1", {
+        games: 0,
+        totalEff: 0,
+        perfects: 0,
+        bestMW: 0,
+        streak: 0,
+        lastDailyKey: null
+      });
+    }
+
+    function recordRunStats(mw, eff, isDaily) {
+      const stats = getStats();
+      stats.games += 1;
+      stats.totalEff += eff;
+      if (eff >= 99.99) stats.perfects += 1;
+      if (mw > stats.bestMW) stats.bestMW = mw;
+
+      if (isDaily) {
+        const today = getTodayInfo();
+        if (stats.lastDailyKey !== today.key) {
+          stats.streak += 1;
+          stats.lastDailyKey = today.key;
+        }
+        saveStorage("gridline_daily_" + today.key, {
+          path: state.path,
+          mw,
+          eff
+        });
+      }
+      saveStorage("gridline_stats_v1", stats);
+    }
+
+    /* =========================================================================
+       UI RENDERING & SMOOTH MW ANIMATION
+       ========================================================================= */
+    function showToast(msg) {
+      const t = $("toast");
+      t.textContent = msg;
+      t.classList.add("show");
+      setTimeout(() => t.classList.remove("show"), 2200);
+    }
+
+    function animateMW(target) {
+      const el = $("hudMW");
+      const start = state.displayedMW;
+      if (start === target) {
+        el.textContent = `${target.toLocaleString()} MW`;
+        return;
+      }
+      const t0 = performance.now();
+      const dur = 160;
+      function frame(now) {
+        const p = Math.min(1, (now - t0) / dur);
+        const cur = Math.round(start + (target - start) * p);
+        el.textContent = `${cur.toLocaleString()} MW`;
+        if (p < 1) requestAnimationFrame(frame);
+        else state.displayedMW = target;
+      }
+      requestAnimationFrame(frame);
+    }
+
+    function getGrade(eff) {
+      if (eff >= 99.99) return { code: "S+", label: "S+ PERFECT CIRCUIT", cls: "" };
+      if (eff >= 90) return { code: "S", label: "S MASTER ENGINEER", cls: "grade-S" };
+      if (eff >= 75) return { code: "A", label: "A GRID ARCHITECT", cls: "grade-A" };
+      if (eff >= 55) return { code: "B", label: "B LINE TECH", cls: "grade-B" };
+      return { code: "C", label: "C BROWNOUT", cls: "grade-C" };
+    }
+
+    function renderHUD() {
+      const activePath = getDisplayedPath();
+      const ev = evaluatePath(state.board, activePath);
+      const segsUsed = activePath.length - 1;
+      const segsLeft = MAX_SEGMENTS - segsUsed;
+
+      animateMW(ev.mw);
+      $("hudMW").classList.toggle("relay-boost", ev.relayEnded);
+      $("relayTag").style.display = ev.relayEnded ? "inline" : "none";
+
+      // Heat gauge
+      const heatEl = $("hudHeat");
+      heatEl.textContent = `${ev.heat}°`;
+      heatEl.className = "heat-value" + (ev.heat >= 80 ? " danger" : ev.heat >= 55 ? " warn" : "");
+
+      const fill = $("heatBar");
+      fill.style.width = `${Math.min(100, ev.heat)}%`;
+      fill.style.backgroundColor = ev.heat >= 80 ? "var(--crimson)" : ev.heat >= 55 ? "var(--amber)" : "var(--cyan)";
+
+      $("redlineBadge").classList.toggle("show", ev.heat === 100);
+      $("thermalCard").classList.toggle("thermal-pulse", ev.heat >= 80);
+
+      // Cable pips
+      $("cableCount").textContent = `${segsLeft}/${MAX_SEGMENTS}`;
+      const pipsEl = $("cablePips");
+      pipsEl.innerHTML = "";
+      for (let i = 0; i < MAX_SEGMENTS; i++) {
+        const d = document.createElement("div");
+        d.className = "pip" + (i < segsUsed ? " used" : "");
+        pipsEl.appendChild(d);
+      }
+
+      // Timer display
+      if (state.mode === "zen") {
+        $("timerLabel").textContent = "SANDBOX";
+        $("hudTimer").textContent = "∞ ZEN";
+        $("hudTimer").classList.remove("urgent");
+      } else {
+        $("timerLabel").textContent = state.locked ? "LOCKED" : "COUNTDOWN";
+        const m = Math.floor(state.timeLeft / 60);
+        const s = state.timeLeft % 60;
+        $("hudTimer").textContent = `${String(m).padStart(2, "0")}:${String(s).padStart(2, "0")}`;
+        $("hudTimer").classList.toggle("urgent", !state.locked && state.timeLeft <= 15);
+      }
+
+      $("btnUndo").disabled = state.locked || state.path.length <= 1;
+      $("btnClear").disabled = state.locked || state.path.length <= 1;
+      $("btnLock").disabled = state.locked;
+    }
+
+    function getDisplayedPath() {
+      if (!state.locked) return state.path;
+      if (state.overlayView === "opt") return state.optimal.path;
+      if (state.overlayView === "chal" && state.challenger) return state.challenger.path;
+      return state.path;
+    }
+
+    function renderBoard() {
+      const gridEl = $("gridEl");
+      gridEl.innerHTML = "";
+
+      const activePath = getDisplayedPath();
+      const pathMap = new Map();
+      activePath.forEach((idx, step) => pathMap.set(idx, step));
+
+      const tip = activePath[activePath.length - 1];
+      const curEval = evaluatePath(state.board, activePath);
+      const canExtend = !state.locked && activePath.length - 1 < MAX_SEGMENTS;
+
+      for (let i = 0; i < 25; i++) {
+        const t = state.board[i];
+        const tileEl = document.createElement("div");
+        tileEl.className = `tile type-${t.type}`;
+        tileEl.dataset.idx = i;
+
+        const step = pathMap.get(i);
+        if (step !== undefined) {
+          if (state.locked && state.overlayView === "opt") tileEl.classList.add("in-path-opt");
+          else if (state.locked && state.overlayView === "chal") tileEl.classList.add("in-path-chal");
+          else tileEl.classList.add("in-path");
+          if (i === tip && !state.locked) tileEl.classList.add("is-tip");
+        } else if (canExtend && t.type !== "FAULT" && NEIGHBORS[tip].includes(i)) {
+          const nextHeat = t.type === "CRYO" ? Math.max(0, curEval.heat + t.heat) : curEval.heat + t.heat;
+          tileEl.classList.add(nextHeat > MAX_HEAT ? "neighbor-overheat" : "neighbor-valid");
+        }
+
+        // Tile content
+        let tag = "";
+        let heatHtml = "";
+        if (t.type === "SOURCE") { tag = "START"; heatHtml = `<span class="tile-heat" style="color:var(--cyan);">10 MW</span>`; }
+        else if (t.type === "GEN") { tag = "GEN"; heatHtml = `<span class="tile-heat heat-pos">+${t.heat}°</span>`; }
+        else if (t.type === "TRANS") { tag = "TRANS"; heatHtml = `<span class="tile-heat heat-pos">+${t.heat}°</span>`; }
+        else if (t.type === "CRYO") { tag = "CRYO"; heatHtml = `<span class="tile-heat heat-neg">+5 MW</span>`; }
+        else if (t.type === "RELAY") { tag = "END×1.5"; heatHtml = `<span class="tile-heat heat-pos">+10°</span>`; }
+        else if (t.type === "FAULT") { tag = "FAULT"; heatHtml = ""; }
+
+        tileEl.innerHTML = `
+          <span class="tile-tag">${tag}</span>
+          <span class="tile-main">${t.label}</span>
+          ${heatHtml}
+          ${step !== undefined && step > 0 ? `<span class="step-badge ${state.locked && state.overlayView === "opt" ? "opt" : state.locked && state.overlayView === "chal" ? "chal" : ""}">${step}</span>` : ""}
+        `;
+
+        gridEl.appendChild(tileEl);
+      }
+
+      renderSVGCable(activePath);
+      renderHUD();
+    }
+
+    function renderSVGCable(path) {
+      const layer = $("svgLayer");
+      layer.innerHTML = "";
+      if (path.length < 2) return;
+
+      // Map tile index to center in 500x500 viewBox
+      const pts = path.map(idx => {
+        const r = Math.floor(idx / 5);
+        const c = idx % 5;
+        return [c * 100 + 50, r * 100 + 50];
+      });
+
+      const d = pts.map((p, i) => `${i === 0 ? "M" : "L"} ${p[0]} ${p[1]}`).join(" ");
+
+      let strokeColor = "#22d3ee";
+      let filterId = "url(#glowCyan)";
+      if (state.locked && state.overlayView === "opt") {
+        strokeColor = "#f59e0b";
+        filterId = "url(#glowGold)";
+      } else if (state.locked && state.overlayView === "chal") {
+        strokeColor = "#ec4899";
+        filterId = "url(#glowGold)";
+      } else if (state.board[path[path.length - 1]].type === "RELAY") {
+        strokeColor = "#a855f7";
+      }
+
+      // Base glowing cable
+      const base = document.createElementNS("http://www.w3.org/2000/svg", "path");
+      base.setAttribute("d", d);
+      base.setAttribute("fill", "none");
+      base.setAttribute("stroke", strokeColor);
+      base.setAttribute("stroke-width", "6");
+      base.setAttribute("stroke-linecap", "round");
+      base.setAttribute("stroke-linejoin", "round");
+      base.setAttribute("opacity", "0.78");
+      base.setAttribute("filter", filterId);
+      layer.appendChild(base);
+
+      // Animated flowing current dashes
+      const flow = document.createElementNS("http://www.w3.org/2000/svg", "path");
+      flow.setAttribute("d", d);
+      flow.setAttribute("fill", "none");
+      flow.setAttribute("stroke", "#ffffff");
+      flow.setAttribute("stroke-width", "2.2");
+      flow.setAttribute("stroke-linecap", "round");
+      flow.setAttribute("stroke-linejoin", "round");
+      flow.setAttribute("opacity", "0.85");
+      flow.setAttribute("class", "cable-flow");
+      layer.appendChild(flow);
+    }
+
+    /* =========================================================================
+       INTERACTION: CLICK, DRAG, BACKTRACK, OVERHEAT FEEDBACK
+       ========================================================================= */
+    function ensureTimerRunning() {
+      if (state.timerStarted || state.locked || state.mode === "zen") return;
+      state.timerStarted = true;
+      state.timerId = setInterval(() => {
+        state.timeLeft--;
+        renderHUD();
+        if (state.timeLeft <= 0) {
+          lockInRoute(true);
+        }
+      }, 1000);
+    }
+
+    function flashThermalError() {
+      SFX.overload();
+      const card = $("thermalCard");
+      card.classList.remove("thermal-flash");
+      void card.offsetWidth;
+      card.classList.add("thermal-flash");
+      setTimeout(() => card.classList.remove("thermal-flash"), 420);
+      showToast("⚠ THERMAL OVERLOAD (>100°)");
+    }
+
+    function tryInteractTile(idx, isDragMove = false) {
+      if (state.locked) return;
+      const tile = state.board[idx];
+      if (!tile || tile.type === "FAULT") return;
+
+      const tip = state.path[state.path.length - 1];
+
+      // Clicking tip -> backtrack 1 step (not during drag move)
+      if (idx === tip) {
+        if (!isDragMove && state.path.length > 1) {
+          state.path.pop();
+          SFX.undo();
+          renderBoard();
+        }
+        return;
+      }
+
+      // Clicking or dragging back onto previous tile -> trim back
+      const existingPos = state.path.indexOf(idx);
+      if (existingPos !== -1) {
+        if (!isDragMove || existingPos === state.path.length - 2) {
+          state.path = state.path.slice(0, existingPos + 1);
+          SFX.undo();
+          renderBoard();
+        }
+        return;
+      }
+
+      // Extending to an orthogonal neighbor
+      if (!NEIGHBORS[tip].includes(idx)) return;
+      if (state.path.length - 1 >= MAX_SEGMENTS) {
+        if (!isDragMove) showToast("Max 9 cables reached!");
+        return;
+      }
+
+      const testPath = [...state.path, idx];
+      const testEval = evaluatePath(state.board, testPath);
+      if (!testEval.valid) {
+        if (!isDragMove) flashThermalError();
+        return;
+      }
+
+      ensureTimerRunning();
+      state.path = testPath;
+      if (tile.type === "CRYO") SFX.cryo();
+      else SFX.step(testEval.mw);
+      renderBoard();
+    }
+
+    /* =========================================================================
+       LOCK IN, RESULTS & HEAD-TO-HEAD VERDICT
+       ========================================================================= */
+    function lockInRoute(timedOut = false) {
+      if (state.locked) return;
+      state.locked = true;
+      if (state.timerId) clearInterval(state.timerId);
+      SFX.lockIn();
+
+      const ev = evaluatePath(state.board, state.path);
+      const eff = Math.min(100, Math.round((ev.mw / state.optimal.mw) * 1000) / 10);
+      const grade = getGrade(eff);
+
+      if (!state.alreadyCompletedDaily) {
+        recordRunStats(ev.mw, eff, state.mode === "daily");
+      }
+
+      $("controlsBar").style.display = "none";
+      $("overlayTabs").classList.add("visible");
+      $("ovChal").style.display = state.challenger ? "inline-block" : "none";
+      setOverlay("user");
+
+      $("resultsCard").classList.add("visible");
+      $("resHeadline").textContent = `${ev.mw.toLocaleString()} MW${timedOut ? " (TIME UP)" : ""}`;
+
+      const gp = $("resGrade");
+      gp.textContent = grade.label;
+      gp.className = "grade-pill " + grade.cls;
+
+      $("mYourMW").textContent = ev.mw.toLocaleString();
+      $("mOptMW").textContent = state.optimal.mw.toLocaleString();
+      $("mEff").textContent = `${eff.toFixed(1)}%`;
+      $("mHeat").textContent = `${ev.peakHeat}°`;
+
+      // Head-to-head verdict
+      const h2h = $("h2hVerdict");
+      if (state.challenger) {
+        const diff = ev.mw - state.challenger.score;
+        h2h.className = "h2h-verdict visible " + (diff > 0 ? "h2h-win" : diff < 0 ? "h2h-loss" : "h2h-tie");
+        h2h.textContent = diff > 0
+          ? `🏆 VICTORY! Beat Challenger by +${diff.toLocaleString()} MW`
+          : diff < 0
+            ? `⚡ DEFEATED by ${Math.abs(diff).toLocaleString()} MW`
+            : `🤝 DEAD HEAT! Tied at ${ev.mw.toLocaleString()} MW`;
+      } else {
+        h2h.className = "h2h-verdict";
+      }
+
+      renderBoard();
+    }
+
+    function setOverlay(view) {
+      state.overlayView = view;
+      $("ovUser").className = "ov-btn" + (view === "user" ? " active-user" : "");
+      $("ovOpt").className = "ov-btn" + (view === "opt" ? " active-opt" : "");
+      $("ovChal").className = "ov-btn" + (view === "chal" ? " active-chal" : "");
+      renderBoard();
+    }
+
+    /* =========================================================================
+       CLIPBOARD SHARING (SPOILER-FREE SCORE & CHALLENGE LINK)
+       ========================================================================= */
+    function copyText(text, toastMsg) {
+      const ta = document.createElement("textarea");
+      ta.value = text;
+      ta.style.position = "fixed";
+      ta.style.opacity = "0";
+      document.body.appendChild(ta);
+      ta.select();
+      try {
+        document.execCommand("copy");
+        showToast(toastMsg);
+      } catch {
+        showToast("Copy failed — select manually.");
+      }
+      document.body.removeChild(ta);
+    }
+
+    function copyScorecard() {
+      const ev = evaluatePath(state.board, state.path);
+      const eff = Math.min(100, Math.round((ev.mw / state.optimal.mw) * 1000) / 10);
+      const grade = getGrade(eff);
+      const filled = Math.round(eff / 10);
+      const bar = Array.from({ length: 10 }, (_, i) => i < filled ? (eff >= 90 ? "🟩" : "🟨") : "⬛").join("");
+      const title = state.mode === "daily" ? `GRIDLINE #${state.dailyNum}` : `GRIDLINE (${state.seed})`;
+      const baseUrl = window.location.href.split("#")[0];
+
+      const text = [
+        `⚡ ${title} — ${grade.code}`,
+        `🔋 ${ev.mw.toLocaleString()} / ${state.optimal.mw.toLocaleString()} MW (${eff.toFixed(1)}%)`,
+        `${bar} 🌡️ ${ev.peakHeat}°`,
+        baseUrl
+      ].join("\n");
+
+      copyText(text, "📋 Scorecard copied!");
+    }
+
+    function copyChallengeLink() {
+      const ev = evaluatePath(state.board, state.path);
+      const baseUrl = window.location.href.split("#")[0];
+      const url = `${baseUrl}#s=${state.seed}&p=${state.path.join("-")}&sc=${ev.mw}&m=${state.mode}`;
+      copyText(url, "⚔️ Challenge link copied!");
+    }
+
+    /* =========================================================================
+       GAME INITIALIZATION & MODE SWITCHING
+       ========================================================================= */
+    function startGame(mode, customSeed = null, challengerObj = null) {
+      if (state.timerId) clearInterval(state.timerId);
+
+      state.mode = mode;
+      state.challenger = challengerObj;
+      state.locked = false;
+      state.timerStarted = false;
+      state.timeLeft = TIME_LIMIT;
+      state.overlayView = "user";
+      state.alreadyCompletedDaily = false;
+
+      const today = getTodayInfo();
+      state.dailyNum = today.num;
+
+      if (customSeed) {
+        state.seed = customSeed;
+      } else if (mode === "daily") {
+        state.seed = today.seed;
+      } else {
+        state.seed = randomSeed6();
+      }
+
+      const gen = generateBoard(state.seed);
+      state.board = gen.board;
+      state.sourceIdx = gen.sourceIdx;
+      state.optimal = gen.optimal;
+      state.path = [state.sourceIdx];
+      state.displayedMW = 10;
+
+      // Update header tabs & metadata
+      document.querySelectorAll(".mode-tab").forEach(b => b.classList.toggle("active", b.dataset.mode === mode));
+      $("gridMeta").textContent = mode === "daily"
+        ? `DAILY GRID #${today.num} • SEED ${state.seed}`
+        : `${mode.toUpperCase()} • SEED ${state.seed}`;
+
+      // Challenge banner
+      if (challengerObj) {
+        $("vsBanner").classList.add("visible");
+        $("vsText").textContent = `⚔️ CHALLENGE: Beat ${challengerObj.score.toLocaleString()} MW on this exact grid!`;
+      } else {
+        $("vsBanner").classList.remove("visible");
+      }
+
+      $("controlsBar").style.display = "flex";
+      $("overlayTabs").classList.remove("visible");
+      $("resultsCard").classList.remove("visible");
+
+      // Check if Daily already completed today (unless playing a friend's challenge)
+      if (mode === "daily" && !challengerObj) {
+        const saved = loadStorage("gridline_daily_" + today.key, null);
+        if (saved && Array.isArray(saved.path) && saved.path.length >= 1) {
+          state.path = saved.path;
+          state.alreadyCompletedDaily = true;
+          lockInRoute(false);
+          return;
+        }
+      }
+
+      renderBoard();
+    }
+
+    function openStatsModal() {
+      const s = getStats();
+      const avgEff = s.games > 0 ? (s.totalEff / s.games).toFixed(1) : "0.0";
+      $("statsGrid").innerHTML = `
+        <div class="metric-box"><div class="metric-lbl">DAILY STREAK</div><div class="metric-val" style="color:var(--amber);">${s.streak} 🔥</div></div>
+        <div class="metric-box"><div class="metric-lbl">GAMES PLAYED</div><div class="metric-val">${s.games}</div></div>
+        <div class="metric-box"><div class="metric-lbl">AVG EFFICIENCY</div><div class="metric-val" style="color:var(--cyan);">${avgEff}%</div></div>
+        <div class="metric-box"><div class="metric-lbl">PERFECT (S+)</div><div class="metric-val" style="color:var(--emerald);">${s.perfects}</div></div>
+        <div class="metric-box" style="grid-column:span 2;"><div class="metric-lbl">ALL-TIME BEST OUTPUT</div><div class="metric-val" style="color:var(--violet);">${s.bestMW.toLocaleString()} MW</div></div>
+      `;
+      $("statsModal").classList.add("open");
+    }
+
+    /* =========================================================================
+       POINTER, KEYBOARD & BUTTON EVENTS
+       ========================================================================= */
+    const gridEl = $("gridEl");
+
+    gridEl.addEventListener("pointerdown", e => {
+      if (e.button === 2) return; // Right-click handled separately
+      const tile = e.target.closest(".tile");
+      if (!tile) return;
+      state.dragging = true;
+      tryInteractTile(Number(tile.dataset.idx), false);
+    });
+
+    window.addEventListener("pointermove", e => {
+      if (!state.dragging || state.locked) return;
+      const el = document.elementFromPoint(e.clientX, e.clientY);
+      const tile = el && el.closest ? el.closest(".tile") : null;
+      if (tile) tryInteractTile(Number(tile.dataset.idx), true);
+    });
+
+    window.addEventListener("pointerup", () => { state.dragging = false; });
+
+    gridEl.addEventListener("contextmenu", e => {
+      e.preventDefault();
+      if (!state.locked && state.path.length > 1) {
+        state.path.pop();
+        SFX.undo();
+        renderBoard();
+      }
+    });
+
+    window.addEventListener("keydown", e => {
+      if (state.locked) return;
+      if (e.key === "Backspace") {
+        e.preventDefault();
+        if (state.path.length > 1) { state.path.pop(); SFX.undo(); renderBoard(); }
+      } else if (e.key === "Enter" || e.key === " ") {
+        if (document.querySelector(".modal-backdrop.open")) return;
+        e.preventDefault();
+        lockInRoute(false);
+      }
+    });
+
+    document.querySelectorAll(".mode-tab").forEach(btn => {
+      btn.addEventListener("click", () => startGame(btn.dataset.mode));
+    });
+
+    $("btnUndo").addEventListener("click", () => {
+      if (!state.locked && state.path.length > 1) { state.path.pop(); SFX.undo(); renderBoard(); }
+    });
+    $("btnClear").addEventListener("click", () => {
+      if (!state.locked && state.path.length > 1) { state.path = [state.sourceIdx]; SFX.undo(); renderBoard(); }
+    });
+    $("btnLock").addEventListener("click", () => lockInRoute(false));
+
+    $("ovUser").addEventListener("click", () => setOverlay("user"));
+    $("ovOpt").addEventListener("click", () => setOverlay("opt"));
+    $("ovChal").addEventListener("click", () => setOverlay("chal"));
+
+    $("btnCopyScore").addEventListener("click", copyScorecard);
+    $("btnChallenge").addEventListener("click", copyChallengeLink);
+    $("btnNextGrid").addEventListener("click", () => startGame(state.mode === "zen" ? "zen" : "unlimited"));
+
+    $("btnExitChallenge").addEventListener("click", () => {
+      history.replaceState(null, "", window.location.pathname);
+      startGame("daily");
+    });
+
+    $("btnSound").addEventListener("click", () => {
+      const on = SFX.toggle();
+      $("btnSound").textContent = on ? "🔊" : "🔇";
+      $("btnSound").classList.toggle("on", on);
+    });
+    $("btnHelp").addEventListener("click", () => $("helpModal").classList.add("open"));
+    $("btnStats").addEventListener("click", openStatsModal);
+
+    document.querySelectorAll("[data-close]").forEach(b => {
+      b.addEventListener("click", () => $(b.dataset.close).classList.remove("open"));
+    });
+
+    // Boot & parse Challenge Hash (#s=SEED&p=12-7-6&sc=1840&m=daily)
+    window.addEventListener("DOMContentLoaded", () => {
+      const hash = window.location.hash.replace(/^#/, "");
+      const params = new URLSearchParams(hash);
+      const s = params.get("s");
+      const p = params.get("p");
+      const sc = params.get("sc");
+      const m = params.get("m") || "unlimited";
+
+      if (s && p && sc) {
+        const parsedPath = p.split("-").map(Number).filter(n => !Number.isNaN(n) && n >= 0 && n < 25);
+        startGame(m === "zen" ? "zen" : "unlimited", s.toUpperCase(), {
+          seed: s.toUpperCase(),
+          path: parsedPath,
+          score: Number(sc) || 0,
+          mode: m
+        });
+      } else {
+        startGame("daily");
+      }
+    });
+  </script>
+</body>
+</html>
